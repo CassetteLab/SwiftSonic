@@ -24,6 +24,12 @@ public struct Playlist: Decodable, Sendable, Identifiable, Equatable, Hashable {
     public let created: Date?
     public let changed: Date?
     public let coverArt: String?
+    /// Whether the playlist is read-only for the current user. JSON key is `"readonly"`.
+    /// Navidrome extension — `nil` on servers that do not send it.
+    public let isReadonly: Bool?
+    /// The date until which the playlist's contents are considered valid.
+    /// Navidrome extension — `nil` on servers that do not send it.
+    public let validUntil: Date?
 
     // MARK: Public initializer
 
@@ -37,7 +43,9 @@ public struct Playlist: Decodable, Sendable, Identifiable, Equatable, Hashable {
         isPublic: Bool? = nil,
         created: Date? = nil,
         changed: Date? = nil,
-        coverArt: String? = nil
+        coverArt: String? = nil,
+        isReadonly: Bool? = nil,
+        validUntil: Date? = nil
     ) {
         self.id        = id
         self.name      = name
@@ -49,6 +57,8 @@ public struct Playlist: Decodable, Sendable, Identifiable, Equatable, Hashable {
         self.created   = created
         self.changed   = changed
         self.coverArt  = coverArt
+        self.isReadonly = isReadonly
+        self.validUntil = validUntil
     }
 
     // MARK: CodingKeys
@@ -57,6 +67,8 @@ public struct Playlist: Decodable, Sendable, Identifiable, Equatable, Hashable {
         case id, name, comment, owner
         case isPublic = "public"
         case songCount, duration, created, changed, coverArt
+        case isReadonly = "readonly"
+        case validUntil
     }
 
     public static func == (lhs: Playlist, rhs: Playlist) -> Bool { lhs.id == rhs.id }
@@ -78,6 +90,12 @@ public struct PlaylistWithSongs: Decodable, Sendable, Identifiable, Equatable, H
     public let created: Date?
     public let changed: Date?
     public let coverArt: String?
+    /// Whether the playlist is read-only for the current user. JSON key is `"readonly"`.
+    /// Navidrome extension — `nil` on servers that do not send it.
+    public let isReadonly: Bool?
+    /// The date until which the playlist's contents are considered valid.
+    /// Navidrome extension — `nil` on servers that do not send it.
+    public let validUntil: Date?
     /// The ordered list of tracks in this playlist.
     public let entry: [Song]?
 
@@ -94,6 +112,8 @@ public struct PlaylistWithSongs: Decodable, Sendable, Identifiable, Equatable, H
         created: Date? = nil,
         changed: Date? = nil,
         coverArt: String? = nil,
+        isReadonly: Bool? = nil,
+        validUntil: Date? = nil,
         entry: [Song]? = nil
     ) {
         self.id        = id
@@ -106,6 +126,8 @@ public struct PlaylistWithSongs: Decodable, Sendable, Identifiable, Equatable, H
         self.created   = created
         self.changed   = changed
         self.coverArt  = coverArt
+        self.isReadonly = isReadonly
+        self.validUntil = validUntil
         self.entry     = entry
     }
 
@@ -113,6 +135,8 @@ public struct PlaylistWithSongs: Decodable, Sendable, Identifiable, Equatable, H
         case id, name, comment, owner
         case isPublic = "public"
         case songCount, duration, created, changed, coverArt, entry
+        case isReadonly = "readonly"
+        case validUntil
     }
 
     public static func == (lhs: PlaylistWithSongs, rhs: PlaylistWithSongs) -> Bool { lhs.id == rhs.id }
