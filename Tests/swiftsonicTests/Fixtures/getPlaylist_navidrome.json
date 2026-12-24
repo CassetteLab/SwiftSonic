@@ -1,0 +1,31 @@
+{
+  "subsonic-response": {
+    "status": "ok",
+    "version": "1.16.1",
+    "playlist": {
+      "id": "3",
+      "name": "Recently Added",
+      "owner": "testuser",
+      "public": false,
+      "songCount": 1,
+      "duration": 190,
+      "created": "2024-02-10T09:00:00Z",
+      "changed": "2024-05-01T11:00:00Z",
+      "readonly": true,
+      "validUntil": "2024-05-01T12:00:00Z",
+      "entry": [
+        {
+          "id": "101",
+          "title": "Ring Ring",
+          "artist": "ABBA",
+          "artistId": "1",
+          "album": "Ring Ring",
+          "albumId": "10",
+          "track": 1,
+          "duration": 190,
+          "year": 1973
+        }
+      ]
+    }
+  }
+}
