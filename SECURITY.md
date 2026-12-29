@@ -19,7 +19,9 @@ You will receive an acknowledgement within **72 hours**. If the vulnerability is
 
 ## Security model
 
-SwiftSonic uses the Subsonic token-authentication protocol: a random salt is generated per request, and the authentication token is computed as `MD5(password + salt)`. The plaintext password is **never transmitted over the network** — it is used only locally, in memory, for the token computation.
+SwiftSonic uses the Subsonic token-authentication protocol: a random salt is generated per request, and the authentication token is computed as `MD5(password + salt)`. By default, the plaintext password is **never transmitted over the network** — it is used only locally, in memory, for the token computation.
+
+The one exception is opt-in: with `ServerConfiguration.usesLegacyPasswordAuth` set to `true`, every request carries the password itself, hex-encoded in the spec's `p` parameter. That encoding is not encryption. Enable it only for a server that cannot verify a token (Nextcloud Music, LDAP accounts), and only over HTTPS.
 
 For OpenSubsonic servers, API key authentication is also supported. The API key is equally never logged or included in any public-facing data structure.
 

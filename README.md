@@ -93,6 +93,17 @@ let client = SwiftSonicClient(
         auth: .apiKey("my-api-key")
     )
 )
+
+// Servers that cannot verify a token (Nextcloud Music, LDAP accounts).
+// Sends the password itself: only use it over HTTPS.
+let client = SwiftSonicClient(
+    configuration: ServerConfiguration(
+        serverURL: URL(string: "https://cloud.example.com/apps/music/subsonic")!,
+        username: "alice",
+        password: "secret",
+        usesLegacyPasswordAuth: true
+    )
+)
 ```
 
 ### Checking server capabilities
