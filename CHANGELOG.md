@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- **`ServerConfiguration.usesLegacyPasswordAuth`** — sends the spec's `p=enc:<hex>` parameter instead of a salted token, for servers that only store a hash of the password and therefore cannot verify one (Nextcloud Music, LDAP accounts). Off by default; existing code is unaffected. The password stays masked in every description, error and log.
+
+---
+
 ## [0.9.1] — 2026-10-22
 
 ### Fixed

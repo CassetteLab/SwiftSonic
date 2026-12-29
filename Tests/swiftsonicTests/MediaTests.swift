@@ -158,3 +158,50 @@ struct AvatarURLTests {
         #expect(query?.first(where: { $0.name == "s" }) != nil)
     }
 }
+
+// MARK: - Legacy password authentication
+
+@Suite("Legacy password authentication")
+struct LegacyPasswordAuthTests {
+    private func query(legacy: Bool, auth: AuthMethod? = nil) throws -> [String: String] {
+        let configuration = ServerConfiguration(
+            serverURL: try #require(URL(string: "https://music.example.com")),
+            auth: auth ?? .tokenAuth(username: "alice", password: "sésame&1", reusesSalt: false),
+            usesLegacyPasswordAuth: legacy
+        )
+        let url = try #require(SwiftSonicClient(configuration: configuration).streamURL(id: "1"))
+        let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
+        return Dictionary(items.map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { first, _ in first })
+    }
+
+    @Test("sends the hex-encoded password and no token")
+    func sendsPassword() throws {
+        let query = try query(legacy: true)
+        #expect(query["u"] == "alice")
+        #expect(query["p"] == "enc:73c3a973616d652631")
+        #expect(query["t"] == nil)
+        #expect(query["s"] == nil)
+    }
+
+    @Test("is off by default: the password never leaves")
+    func offByDefault() throws {
+        let query = try query(legacy: false)
+        #expect(query["p"] == nil)
+        #expect(query["t"] != nil)
+        let url = try #require(URL(string: "https://music.example.com"))
+        #expect(!ServerConfiguration(serverURL: url, username: "a", password: "b").usesLegacyPasswordAuth)
+    }
+
+    @Test("leaves API keys alone")
+    func ignoredWithAPIKey() throws {
+        let query = try query(legacy: true, auth: .apiKey("key"))
+        #expect(query["apiKey"] == "key")
+        #expect(query["p"] == nil)
+    }
+
+    @Test("the encoded password is masked in a safe description")
+    func masked() throws {
+        let url = try #require(URL(string: "https://music.example.com/rest/ping.view?u=alice&p=enc:73c3a973616d65"))
+        #expect(!url.safeDescription.contains("73c3a973616d65"))
+    }
+}

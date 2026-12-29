@@ -18,7 +18,8 @@ public enum AuthMethod: Sendable {
     /// Salted-token authentication as defined by the Subsonic spec.
     ///
     /// The token is computed as `MD5(password + salt)` and sent alongside the salt.
-    /// The password is **never** transmitted in plaintext.
+    /// The password is **never** transmitted in plaintext, unless
+    /// ``ServerConfiguration/usesLegacyPasswordAuth`` is `true`.
     ///
     /// - Parameters:
     ///   - username: The account username.
@@ -105,6 +106,16 @@ public struct ServerConfiguration: Sendable {
     /// Defaults to `60` seconds.
     public let resourceTimeout: TimeInterval
 
+    /// Whether token authentication falls back to the spec's older `p` parameter.
+    ///
+    /// Servers that only keep a hash of the password (Nextcloud Music, LDAP accounts) cannot check
+    /// a salted token and answer with error 41 or 40. When `true`, every request carries the
+    /// password itself, hex-encoded as `p=enc:…`. That encoding hides nothing: only enable this for
+    /// a server that requires it, over HTTPS. Has no effect with ``AuthMethod/apiKey(_:)``.
+    ///
+    /// Defaults to `false`.
+    public let usesLegacyPasswordAuth: Bool
+
     // MARK: Full initializer
 
     /// Creates a configuration with explicit control over all parameters.
@@ -116,13 +127,15 @@ public struct ServerConfiguration: Sendable {
     ///   - apiVersion: Subsonic API version string. Defaults to `"1.16.1"`.
     ///   - requestTimeout: Per-request timeout in seconds. Defaults to `30`.
     ///   - resourceTimeout: Overall resource timeout in seconds. Defaults to `60`.
+    ///   - usesLegacyPasswordAuth: Sends the password instead of a salted token. Defaults to `false`.
     public init(
         serverURL: URL,
         auth: AuthMethod,
         clientName: String = "SwiftSonic",
         apiVersion: String = "1.16.1",
         requestTimeout: TimeInterval = 30,
-        resourceTimeout: TimeInterval = 60
+        resourceTimeout: TimeInterval = 60,
+        usesLegacyPasswordAuth: Bool = false
     ) {
         self.serverURL       = serverURL
         self.auth            = auth
@@ -133,6 +146,7 @@ public struct ServerConfiguration: Sendable {
         // every request to fail immediately, defeating the retry policy.
         self.requestTimeout  = max(1.0, requestTimeout)
         self.resourceTimeout = resourceTimeout
+        self.usesLegacyPasswordAuth = usesLegacyPasswordAuth
     }
 
     // MARK: Convenience initializer (token auth)
@@ -144,12 +158,14 @@ public struct ServerConfiguration: Sendable {
     /// - Parameters:
     ///   - serverURL: The base URL of the Subsonic server.
     ///   - username: The account username.
-    ///   - password: The account password (used locally; never sent over the network).
+    ///   - password: The account password (used locally; never sent over the network, unless
+    ///     `usesLegacyPasswordAuth` is `true`).
     ///   - reusesSalt: When `false` (default), a fresh salt is generated per request.
     ///   - clientName: Identifier sent as `c` in every request. Defaults to `"SwiftSonic"`.
     ///   - apiVersion: Subsonic API version string. Defaults to `"1.16.1"`.
     ///   - requestTimeout: Per-request timeout in seconds. Defaults to `30`.
     ///   - resourceTimeout: Overall resource timeout in seconds. Defaults to `60`.
+    ///   - usesLegacyPasswordAuth: Sends the password instead of a salted token. Defaults to `false`.
     public init(
         serverURL: URL,
         username: String,
@@ -158,7 +174,8 @@ public struct ServerConfiguration: Sendable {
         clientName: String = "SwiftSonic",
         apiVersion: String = "1.16.1",
         requestTimeout: TimeInterval = 30,
-        resourceTimeout: TimeInterval = 60
+        resourceTimeout: TimeInterval = 60,
+        usesLegacyPasswordAuth: Bool = false
     ) {
         self.init(
             serverURL: serverURL,
@@ -166,7 +183,8 @@ public struct ServerConfiguration: Sendable {
             clientName: clientName,
             apiVersion: apiVersion,
             requestTimeout: requestTimeout,
-            resourceTimeout: resourceTimeout
+            resourceTimeout: resourceTimeout,
+            usesLegacyPasswordAuth: usesLegacyPasswordAuth
         )
     }
 }

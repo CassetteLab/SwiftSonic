@@ -5,7 +5,8 @@
 // Responsibilities:
 //   - Appending the /rest/ path and .view endpoint suffix
 //   - Adding common parameters: f, v, c
-//   - Adding authentication parameters (u/t/s for token auth, apiKey for API key auth)
+//   - Adding authentication parameters (u/t/s for token auth, u/p for legacy password auth,
+//     apiKey for API key auth)
 //   - Generating or reusing the auth salt
 //
 // All methods are internal — only SwiftSonicClient calls this.
@@ -64,6 +65,13 @@ final class RequestBuilder: Sendable {
 
         // Auth parameters
         switch configuration.auth {
+        case .tokenAuth(let username, let password, _) where configuration.usesLegacyPasswordAuth:
+            let hex = password.utf8.map { String(format: "%02x", $0) }.joined()
+            queryItems.append(contentsOf: [
+                URLQueryItem(name: "u", value: username),
+                URLQueryItem(name: "p", value: "enc:\(hex)"),
+            ])
+
         case .tokenAuth(let username, let password, _):
             let salt = cachedSalt ?? randomSalt()
             let token = subsonicToken(password: password, salt: salt)
