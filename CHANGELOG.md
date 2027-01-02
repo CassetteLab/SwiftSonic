@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.11.0] — 2027-01-02
+
+### Added
+
+- **`isReadonly` and `validUntil` on `Playlist` and `PlaylistWithSongs`** — two optional OpenSubsonic fields. `isReadonly` tells whether the current user can edit the playlist, `validUntil` until when its contents can be treated as fresh. Both are `nil` when the server does not send them, and existing initializer calls compile unchanged. ([#7](https://github.com/CassetteLab/SwiftSonic/pull/7))
+
+### Fixed
+
+- **`getMusicFolders()` no longer fails when the server sends numeric folder ids** — Navidrome sends `"id": 1`, which could not be decoded as a `String`. `MusicFolder.id` stays a `String` and accepts both forms. ([#6](https://github.com/CassetteLab/SwiftSonic/pull/6))
+
+---
+
 ## [0.10.0] — 2026-12-29
 
 ### Added
