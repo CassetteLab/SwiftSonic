@@ -64,6 +64,36 @@ struct GetPlaylistsTests {
         let playlists = try await client.getPlaylists()
         #expect(playlists.isEmpty)
     }
+
+    @Test("getPlaylists decodes Navidrome readonly and validUntil")
+    func decodesNavidromeFields() async throws {
+        let mock = MockHTTPTransport()
+        mock.enqueue(fixture: "getPlaylists_navidrome")
+
+        let client = SwiftSonicClient(configuration: .test, transport: mock)
+        let playlists = try await client.getPlaylists()
+
+        #expect(playlists.count == 2)
+        #expect(playlists[0].isReadonly == true)
+        // 2024-05-01T12:00:00Z
+        #expect(playlists[0].validUntil == Date(timeIntervalSince1970: 1_714_564_800))
+        #expect(playlists[1].isReadonly == false)
+        #expect(playlists[1].validUntil == nil)
+    }
+
+    @Test("getPlaylists leaves readonly and validUntil nil when absent")
+    func navidromeFieldsNilWhenAbsent() async throws {
+        let mock = MockHTTPTransport()
+        mock.enqueue(fixture: "getPlaylists")
+
+        let client = SwiftSonicClient(configuration: .test, transport: mock)
+        let playlists = try await client.getPlaylists()
+
+        #expect(playlists[0].isReadonly == nil)
+        #expect(playlists[0].validUntil == nil)
+        #expect(playlists[1].isReadonly == nil)
+        #expect(playlists[1].validUntil == nil)
+    }
 }
 
 // MARK: - getPlaylist
@@ -88,6 +118,32 @@ struct GetPlaylistTests {
         #expect(playlist.entry?[1].title == "Bohemian Rhapsody")
 
         #expect(mock.queryItem(named: "id") == "1")
+    }
+
+    @Test("getPlaylist decodes Navidrome readonly and validUntil")
+    func decodesNavidromeFields() async throws {
+        let mock = MockHTTPTransport()
+        mock.enqueue(fixture: "getPlaylist_navidrome")
+
+        let client = SwiftSonicClient(configuration: .test, transport: mock)
+        let playlist = try await client.getPlaylist(id: "3")
+
+        #expect(playlist.isReadonly == true)
+        // 2024-05-01T12:00:00Z
+        #expect(playlist.validUntil == Date(timeIntervalSince1970: 1_714_564_800))
+        #expect(playlist.entry?.count == 1)
+    }
+
+    @Test("getPlaylist leaves readonly and validUntil nil when absent")
+    func navidromeFieldsNilWhenAbsent() async throws {
+        let mock = MockHTTPTransport()
+        mock.enqueue(fixture: "getPlaylist")
+
+        let client = SwiftSonicClient(configuration: .test, transport: mock)
+        let playlist = try await client.getPlaylist(id: "1")
+
+        #expect(playlist.isReadonly == nil)
+        #expect(playlist.validUntil == nil)
     }
 }
 
