@@ -25,10 +25,10 @@ public struct Playlist: Decodable, Sendable, Identifiable, Equatable, Hashable {
     public let changed: Date?
     public let coverArt: String?
     /// Whether the playlist is read-only for the current user. JSON key is `"readonly"`.
-    /// Navidrome extension — `nil` on servers that do not send it.
+    /// OpenSubsonic field — `nil` on servers that do not send it.
     public let isReadonly: Bool?
     /// The date until which the playlist's contents are considered valid.
-    /// Navidrome extension — `nil` on servers that do not send it.
+    /// OpenSubsonic field — `nil` on servers that do not send it.
     public let validUntil: Date?
 
     // MARK: Public initializer
@@ -91,10 +91,10 @@ public struct PlaylistWithSongs: Decodable, Sendable, Identifiable, Equatable, H
     public let changed: Date?
     public let coverArt: String?
     /// Whether the playlist is read-only for the current user. JSON key is `"readonly"`.
-    /// Navidrome extension — `nil` on servers that do not send it.
+    /// OpenSubsonic field — `nil` on servers that do not send it.
     public let isReadonly: Bool?
     /// The date until which the playlist's contents are considered valid.
-    /// Navidrome extension — `nil` on servers that do not send it.
+    /// OpenSubsonic field — `nil` on servers that do not send it.
     public let validUntil: Date?
     /// The ordered list of tracks in this playlist.
     public let entry: [Song]?
